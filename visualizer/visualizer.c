@@ -260,11 +260,15 @@ static int loop(struct app_data *data)
 
 static int deinit(struct app_data *data, int result)
 {
+  SDL_Event event;
   int io_task_status = 0;
 
   io_cancel();
   if (data->io_task != NULL)
     SDL_WaitThread(data->io_task, &io_task_status);
+  while (SDL_PeepEvents(&event, 1, SDL_GETEVENT, data->updated_type,
+                        data->updated_type) > 0)
+    SDL_free(event.user.data1);
   geometry_deinit(&data->geometry);
   if (data->renderer != NULL)
     SDL_DestroyRenderer(data->renderer);

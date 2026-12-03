@@ -183,8 +183,13 @@ static int task(void *task_data)
       continue;
     }
 
-    if (!result)
-      SDL_PushEvent(&event);
+    if (!result && !SDL_PushEvent(&event)) {
+      if (event.type == data.update_event_type)
+        SDL_free(event.user.data1);
+      SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION,
+                  "Failed to queue update event: %s", SDL_GetError());
+      result = 1;
+    }
   }
 
   deinit();
